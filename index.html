@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToDo • Vue 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0f1225;
+      --card: rgba(255,255,255,0.06);
+      --card-strong: rgba(255,255,255,0.12);
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --text: #e9edf1;
+      --muted: #a9b0bb;
+      --danger: #ff6b6b;
+      --success: #2dd4bf;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(124,92,255,0.25), transparent 60%),
+        radial-gradient(1200px 600px at 120% 20%, rgba(34,211,238,0.22), transparent 60%),
+        linear-gradient(180deg, #0b0e1c 0%, #0f1225 60%, #0a0d1a 100%);
+    }
+    .wrap{
+      min-height:100dvh;
+      display:grid;
+      place-items:center;
+      padding:28px 16px 40px;
+    }
+    .app{
+      width:100%;
+      max-width:840px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      border:1px solid rgba(255,255,255,0.12);
+      border-radius:var(--radius-xl);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+    header{
+      padding:28px 24px 8px;
+      display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+      border-bottom:1px solid rgba(255,255,255,0.1);
+      background:linear-gradient(180deg, rgba(124,92,255,0.14), transparent);
+    }
+    .logo{
+      display:flex;align-items:center;justify-content:center;
+      width:48px;height:48px;border-radius:14px;
+      background: conic-gradient(from 140deg, var(--accent), var(--accent-2));
+      box-shadow: 0 6px 18px rgba(124,92,255,0.35);
+      flex:0 0 48px;
+    }
+    .logo svg{filter:drop-shadow(0 2px 8px rgba(0,0,0,0.35))}
+    .title{flex:1 1 auto}
+    h1{font-size:clamp(20px, 2.5vw, 28px);margin:0 0 4px;font-weight:700;letter-spacing:0.2px}
+    .subtitle{margin:0;color:var(--muted);font-size:14px}
+
+    .toolbar{padding:16px 24px 24px;display:grid;gap:12px;grid-template-columns: 1fr auto;align-items:center}
+    @media (max-width:560px){
+      .toolbar{grid-template-columns: 1fr}
+    }
+    .input{
+      display:flex;gap:10px;align-items:center;
+      background:var(--card);
+      border:1px solid rgba(255,255,255,0.12);
+      padding:10px 12px;border-radius:var(--radius-lg);
+    }
+    .input:focus-within{outline:2px solid rgba(124,92,255,0.45); outline-offset:2px}
+    .input input{
+      flex:1;border:0;outline:none;background:transparent;color:var(--text);
+      font-size:16px;min-width:0
+    }
+    .btn{
+      border:0;cursor:pointer;border-radius:var(--radius-lg);
+      height:44px;padding:0 16px;font-weight:600;color:white;
+      display:inline-flex;align-items:center;gap:10px;justify-content:center;
+      background:linear-gradient(180deg, var(--accent), #6246ff);
+      box-shadow: 0 8px 18px rgba(124,92,255,0.35);
+      transition: transform .08s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .btn:hover{filter:saturate(1.2)}
+    .btn:active{transform: translateY(1px)}
+    .btn[disabled]{opacity:.6;cursor:not-allowed;box-shadow:none}
+
+    .filters{
+      display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end
+    }
+    .chip{
+      padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);
+      background:rgba(255,255,255,0.06); color:var(--text); font-size:13px; cursor:pointer;
+      transition: background .2s ease, border-color .2s ease;
+    }
+    .chip[aria-pressed="true"]{
+      background:linear-gradient(180deg, rgba(124,92,255,0.28), rgba(124,92,255,0.16));
+      border-color: rgba(124,92,255,0.55);
+    }
+
+    .list{
+      padding: 0 8px 8px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid rgba(255,255,255,0.12);
+      border-radius:var(--radius-lg);
+      margin:8px 16px;
+      padding:12px;
+    }
+    .task{
+      display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+      padding:6px 4px;
+    }
+    .task + .task{border-top:1px dashed rgba(255,255,255,0.08);padding-top:14px;margin-top:8px}
+    .check{
+      appearance:none;width:22px;height:22px;border-radius:7px;
+      border:2px solid rgba(255,255,255,0.5); display:grid;place-items:center; cursor:pointer;
+      transition: all .2s ease;
+    }
+    .check:hover{border-color: white}
+    .check:checked{
+      background: conic-gradient(from 130deg,var(--success), #10b981);
+      border-color: transparent;
+    }
+    .check:checked::after{
+      content:""; width:10px;height:10px; border-radius:3px; background:white;
+    }
+    .title-row{display:flex;align-items:center;gap:8px;min-width:0}
+    .pill{
+      font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);
+      color:#d7ffee;background:rgba(45,212,191,0.08);flex:0 0 auto
+    }
+    .txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .task.done .txt{opacity:.55;text-decoration:line-through}
+
+    .icon-btn{
+      border:0;background:transparent;color:var(--muted);cursor:pointer;
+      width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+      transition: background .15s ease, color .2s ease;
+    }
+    .icon-btn:hover{background:var(--card-strong); color:white}
+    .icon-btn.danger:hover{color:var(--danger)}
+
+    .stats{
+      padding: 4px 24px 16px; display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+      color:var(--muted);font-size:14px
+    }
+
+    .empty{
+      padding:40px 24px;text-align:center;color:var(--muted);
+    }
+    .empty svg{opacity:.9; display:block; margin: 0 auto 10px}
+
+    /* Animations for list */
+    .list-enter-active, .list-leave-active{ transition: all .18s ease}
+    .list-enter-from{ opacity:0; transform: translateY(6px)}
+    .list-leave-to{ opacity:0; transform: translateY(-6px)}
+
+    /* Better focus ring */
+    :focus-visible{ outline:2px solid rgba(124,92,255,.6); outline-offset:3px; border-radius:10px}
+
+    /* Footer */
+    footer{padding:16px 24px;color:var(--muted);font-size:12px;text-align:center;border-top:1px solid rgba(255,255,255,0.08)}
+  </style>
+</head>
+<body>
+  <div id="app" class="wrap" v-cloak>
+    <main class="app" role="application" aria-label="Gestor de tareas">
+      <header>
+        <div class="logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2l2.39 4.84 5.34.78-3.86 3.76.91 5.31L12 14.77 6.22 16.69l.91-5.31L3.27 7.62l5.34-.78L12 2z" fill="white"/>
+          </svg>
+        </div>
+        <div class="title">
+          <h1>ToDo List — Vue</h1>
+          <p class="subtitle">Gestiona tus tareas con una interfaz limpia, rápida y agradable.</p>
+        </div>
+      </header>
+
+      <section class="toolbar" aria-label="Agregar tareas y filtros">
+        <form class="input" @submit.prevent="addTask" aria-label="Formulario para agregar tarea">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M11 4h2v16h-2z" fill="currentColor"/><path d="M4 11h16v2H4z" fill="currentColor"/>
+          </svg>
+          <input v-model.trim="newTask" type="text" placeholder="Escribe una tarea y presiona Enter…" aria-label="Nueva tarea" autocomplete="off"/>
+          <button class="btn" type="submit" :disabled="!newTask">Añadir</button>
+        </form>
+
+        <nav class="filters" aria-label="Filtros de tareas">
+          <button class="chip" :aria-pressed="filter==='all'" @click="filter='all'">Todas</button>
+          <button class="chip" :aria-pressed="filter==='active'" @click="filter='active'">Activas</button>
+          <button class="chip" :aria-pressed="filter==='done'" @click="filter='done'">Completadas</button>
+        </nav>
+      </section>
+
+      <section class="stats">
+        <div><strong>{{ remaining }}</strong> pendientes · <span>{{ completed }} completadas</span></div>
+        <div>
+          <button class="chip" @click="clearCompleted" v-if="completed">Borrar completadas</button>
+        </div>
+      </section>
+
+      <section class="list" aria-live="polite" aria-label="Lista de tareas">
+        <div class="card" v-if="filteredTasks.length">
+          <transition-group name="list" tag="div">
+            <div class="task" :class="{done:t.completed}" :key="t.id" v-for="t in filteredTasks">
+              <input class="check" type="checkbox" :checked="t.completed" :aria-label="'Marcar ' + t.title" @change="toggleTask(t)"/>
+              <div class="title-row">
+                <span v-if="t.completed" class="pill" aria-hidden="true">Hecha</span>
+                <span class="txt" :title="t.title">{{ t.title }}</span>
+              </div>
+              <div>
+                <button class="icon-btn" :aria-label="'Eliminar ' + t.title" @click="removeTask(t)">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="danger">
+                    <path d="M9 3h6l1 2h5v2H3V5h5l1-2z" fill="currentColor"/>
+                    <path d="M6 7h12l-1 13H7L6 7z" fill="currentColor"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </transition-group>
+        </div>
+        <div v-else class="empty">
+          <svg width="140" height="94" viewBox="0 0 280 188" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="20" y="36" width="240" height="120" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <rect x="46" y="60" width="160" height="12" rx="6" fill="rgba(255,255,255,0.22)"/>
+            <rect x="46" y="82" width="190" height="12" rx="6" fill="rgba(255,255,255,0.14)"/>
+            <rect x="46" y="104" width="120" height="12" rx="6" fill="rgba(255,255,255,0.14)"/>
+          </svg>
+          <p>No hay tareas aún. ¡Crea la primera! ✨</p>
+        </div>
+      </section>
+
+      <footer>
+organizate mi rey      </footer>
+    </main>
+  </div>
+
+  <!-- Vue.js 3 (global build) -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script>
+    const STORAGE_KEY = 'vue_todos_v1';
+
+    const app = Vue.createApp({
+      data(){
+        return {
+          tasks: [],
+          newTask: '',
+          filter: 'all', // all | active | done
+        }
+      },
+      computed: {
+        filteredTasks(){
+          if(this.filter==='active') return this.tasks.filter(t=>!t.completed)
+          if(this.filter==='done') return this.tasks.filter(t=>t.completed)
+          return this.tasks
+        },
+        remaining(){
+          return this.tasks.filter(t=>!t.completed).length
+        },
+        completed(){
+          return this.tasks.filter(t=>t.completed).length
+        }
+      },
+      methods: {
+        addTask(){
+          const title = this.newTask.trim();
+          if(!title) return;
+          this.tasks.unshift({ id: Date.now() + Math.random().toString(16).slice(2), title, completed:false, createdAt: Date.now() });
+          this.newTask = '';
+          this.persist();
+        },
+        toggleTask(t){
+          t.completed = !t.completed; this.persist();
+        },
+        removeTask(t){
+          const i = this.tasks.findIndex(x=>x.id===t.id);
+          if(i>-1){ this.tasks.splice(i,1); this.persist(); }
+        },
+        clearCompleted(){
+          this.tasks = this.tasks.filter(t=>!t.completed); this.persist();
+        },
+        persist(){
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.tasks));
+        },
+        load(){
+          try{
+            const raw = localStorage.getItem(STORAGE_KEY);
+            this.tasks = raw ? JSON.parse(raw) : [];
+          }catch(e){ this.tasks = []; }
+        }
+      },
+      mounted(){ this.load(); }
+    });
+
+    app.mount('#app');
+  </script>
+  <style>[v-cloak]{display:none}</style>
+</body>
+</html>
